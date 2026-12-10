@@ -150,8 +150,12 @@ export function drawSoil(ctx, s, ox, oy, time) {
     const x = ox + t.x * TS, y = oy + t.y * TS;
     if (!t.flooded && !s.fields.includes(t.field)) continue;
     if (t.flooded) {
-      ctx.fillStyle = '#b08852'; ctx.fillRect(x, y, TS, TS);
-      ctx.strokeStyle = 'rgba(255,235,190,0.45)'; ctx.lineWidth = 2;
+      const wg = ctx.createLinearGradient(x, y, x, y + TS);
+      wg.addColorStop(0, '#7fb0b4'); wg.addColorStop(1, '#5f9198');
+      ctx.fillStyle = wg; ctx.fillRect(x, y, TS, TS);
+      ctx.fillStyle = 'rgba(176,136,82,0.28)'; ctx.fillRect(x, y + TS * 0.55, TS, TS * 0.45);
+      ctx.fillStyle = 'rgba(235,250,255,0.35)'; ctx.fillRect(x + 6 + ((t.x * 13) % 20), y + 8 + ((t.y * 11) % 24), 14, 2);
+      ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2;
       const p = (time * 0.8 + t.x * 0.37 + t.y * 0.21) % 1;
       ctx.beginPath(); ctx.ellipse(x + TS / 2, y + TS / 2, 6 + p * 14, 3 + p * 6, 0, 0, 7); ctx.globalAlpha = 1 - p; ctx.stroke(); ctx.globalAlpha = 1;
       continue;

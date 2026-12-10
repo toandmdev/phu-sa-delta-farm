@@ -6,7 +6,7 @@ const SKIN = '#e9b98c';
 
 export function drawFarmer(ctx, p, time) {
   ctx.save();
-  ctx.translate(p.x, p.y); ctx.scale(1.22, 1.22); ctx.translate(-p.x, -p.y);
+  ctx.translate(p.x, p.y); ctx.scale(1.5, 1.5); ctx.translate(-p.x, -p.y);
   drawFarmerBody(ctx, p, time);
   ctx.restore();
 }
@@ -48,6 +48,19 @@ function drawFarmerBody(ctx, p, time) {
   if (!behind) drawTool(ctx, p, x, y - 20 - bob, swing);
 }
 
+// A pale swoosh behind the blade, from where the swing began to where the tool is now.
+function drawSwingTrail(ctx, from, to, r) {
+  if (to <= from) return;
+  ctx.save();
+  ctx.rotate(-Math.PI / 2);
+  for (let i = 0; i < 3; i++) {
+    ctx.strokeStyle = `rgba(255,250,225,${0.55 - i * 0.15})`;
+    ctx.lineWidth = 6 - i * 2;
+    ctx.beginPath(); ctx.arc(0, 0, r - i * 5, from, to); ctx.stroke();
+  }
+  ctx.restore();
+}
+
 // The tool hangs at the hand; during a swing it arcs from raised to struck, landing toward the aimed tile.
 function drawTool(ctx, p, x, y, swing) {
   const tool = p.swing > 0 ? p.swingTool : p.tool;
@@ -58,7 +71,9 @@ function drawTool(ctx, p, x, y, swing) {
   ctx.save();
   ctx.translate(hx, hy);
   ctx.scale(side, 1);
-  ctx.rotate(p.dir === 'up' ? arc - 0.4 : p.dir === 'down' ? arc + 0.2 : arc);
+  const base = p.dir === 'up' ? -0.4 : p.dir === 'down' ? 0.2 : 0;
+  if (swing > 0 && (tool === 'hoe' || tool === 'sickle')) drawSwingTrail(ctx, base - 1.9, base + arc, tool === 'hoe' ? 30 : 22);
+  ctx.rotate(base + arc);
   if (tool === 'hoe') {
     ctx.fillStyle = '#8a5a2b'; ctx.fillRect(-2, -26, 4, 32);
     ctx.fillStyle = '#9aa3a8'; ctx.beginPath(); ctx.moveTo(0, -28); ctx.lineTo(14, -24); ctx.lineTo(13, -18); ctx.lineTo(0, -22); ctx.closePath(); ctx.fill();

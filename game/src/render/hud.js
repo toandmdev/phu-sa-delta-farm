@@ -17,8 +17,9 @@ export function drawTopBar(ctx, s, ui, open) {
   ctx.fillStyle = '#f2b632'; ctx.fillRect(0, 46, W, 2);
   const si = seasonOf(s.day);
   seasonBadge(ctx, 28, 24, si);
-  text(ctx, `Day ${dayInSeason(s.day)} of 10`, 54, 15, { size: 17, color: '#fff3dc' });
-  text(ctx, `${SEASONS[si].name} · ${SEASONS[si].en}`, 54, 35, { size: 12, color: '#ffd9a0', bold: false });
+  const yd = ((s.day - 1) % YEAR_DAYS) + 1;
+  text(ctx, `Day ${yd} of ${YEAR_DAYS}`, 54, 15, { size: 17, color: '#fff3dc' });
+  text(ctx, `${SEASONS[si].en} ${dayInSeason(s.day)}/10 · ${SEASONS[si].name}`, 54, 35, { size: 12, color: '#ffd9a0', bold: false });
   // Clock and weather.
   ctx.fillStyle = 'rgba(0,0,0,0.25)'; rr(ctx, 262, 8, 112, 32, 10); ctx.fill();
   weatherIcon(ctx, 284, 24, weatherOf(s.seed, s.day));
